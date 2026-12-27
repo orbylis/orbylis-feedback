@@ -34,10 +34,10 @@ public class Feedback.CategoryRow : Gtk.ListBoxRow {
         var caret = new Gtk.Image.from_icon_name ("pan-end-symbolic");
 
         var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
-            margin_top = 3,
-            margin_end = 6,
-            margin_bottom = 3,
-            margin_start = 6
+            margin_top = 9,
+            margin_end = 12,
+            margin_bottom = 9,
+            margin_start = 12
         };
         box.append (label);
         box.append (caret);
