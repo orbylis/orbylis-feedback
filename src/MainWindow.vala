@@ -234,6 +234,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         };
 
         child = window_handle;
+        Marble.Flat.page (window_handle);
         set_default_widget (report_button);
         add_css_class ("dialog");
 
