@@ -6,7 +6,7 @@
 /**
  * Where a report goes.
  *
- * Components built by Oculus Desktop advertise a bugtracker inside the oculus-desktop GitHub organisation, but the fork
+ * Components built by Oculus Desktop advertise a bugtracker inside the oculus-desktop GitHub organisation, but those
  * repositories have Issues disabled: their reports are filed on the central tracker. So is every report an AI helped
  * write, whatever the component. Only a report written by hand about somebody else's app goes to that app's own tracker.
  */

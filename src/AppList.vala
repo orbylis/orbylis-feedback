@@ -4,7 +4,7 @@
  */
 
 /**
- * Which installed apps are listed under "Apps": everything Oculus writes or forks, everything installed by default, and
+ * Which installed apps are listed under "Apps": everything Oculus writes or maintains, everything installed by default, and
  * everything from the Oculus app source. All that Oculus ships is Oculus's to fix, whoever wrote it.
  */
 namespace Feedback.AppList {

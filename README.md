@@ -3,7 +3,7 @@ Report a problem with Oculus Desktop: pick an app or component, say what happene
 Reports are filed with the GitHub CLI (`gh`), from your own account, on the
 [Oculus Desktop issue tracker](https://github.com/oculus-desktop/os-image/issues). Nothing is posted until you press Post.
 
-The Apps list holds every installed app that Oculus writes or forks, every default-installed one and every one from
+The Apps list holds every installed app that Oculus writes or maintains, every default-installed one and every one from
 the Oculus app source. An app needs a
 `bugtracker` URL in its metainfo to be listed.
 
