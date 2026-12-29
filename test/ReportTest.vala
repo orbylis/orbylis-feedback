@@ -1,16 +1,16 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 using Feedback;
 
 void test_routing () {
-    assert_true (Routing.goes_to_central ("https://github.com/oculus-desktop/oculus-quill/issues", false));
+    assert_true (Routing.goes_to_central ("https://github.com/orbylis/orbylis-quill/issues", false));
     assert_false (Routing.goes_to_central ("https://gitlab.gnome.org/GNOME/papers/-/issues", false));
-    // Whatever the component, an AI-assisted report is filed with Oculus
+    // Whatever the component, an AI-assisted report is filed with Orbylis
     assert_true (Routing.goes_to_central ("https://gitlab.gnome.org/GNOME/papers/-/issues", true));
-    assert_cmpstr (Routing.CENTRAL_REPO, CompareOperator.EQ, "oculus-desktop/os-image");
+    assert_cmpstr (Routing.CENTRAL_REPO, CompareOperator.EQ, "orbylis/issues");
 }
 
 void test_template_sections () {
@@ -61,7 +61,7 @@ void test_scrubber () {
     expect_scrubbed ("open /var/home/alexa/Documents/a", "alexa");
     assert_cmpstr (new Feedback.Scrubber ("al", "Al Example", "workshop", "/home/al").scrub ("/var/home/al/x /home/al/y"), CompareOperator.EQ, "~/x ~/y");
     assert_cmpstr (new Feedback.Scrubber ("al", "Al Example", "workshop", "/home/al").scrub ("user@1000.service"), CompareOperator.EQ, "user@1000.service");
-    assert_cmpstr (new Feedback.Scrubber ("al", "Al Example", "oculus", "/home/al").scrub ("oculus-gala on Oculus Desktop"), CompareOperator.EQ, "oculus-gala on Oculus Desktop");
+    assert_cmpstr (new Feedback.Scrubber ("al", "Al Example", "orbylis", "/home/al").scrub ("orbylis-gala on Orbylis Desktop"), CompareOperator.EQ, "orbylis-gala on Orbylis Desktop");
     expect_scrubbed ("open /home/bob/x", "bob");
     expect_scrubbed ("user alexa logged in on workshop", "alexa");
     expect_scrubbed ("user alexa logged in on workshop", "workshop");
@@ -97,7 +97,7 @@ void test_scrubber_keeps_what_matters () {
 void test_command_check () {
     foreach (unowned var good in new string[] {
         "journalctl -b -p warning", "journalctl --user -u foo.service --since '1 hour ago'", "coredumpctl list",
-        "coredumpctl info 123", "coredumpctl", "rpm -q gtk4", "rpm -qa", "flatpak info com.oculusdesktop.quill",
+        "coredumpctl info 123", "coredumpctl", "rpm -q gtk4", "rpm -qa", "flatpak info org.orbylis.quill",
         "rpm-ostree status", "journalctl -g \"gst|pipewire\"", "journalctl -g 'a$(b);c'", "journalctl -g \"com\\.example|x\""
     }) {
         if (!CommandCheck.allowed (good)) {

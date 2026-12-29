@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /** The apps to list, read from the installed desktop entries */
 namespace Feedback.InstalledApps {
-    private const string PREINSTALL_LIST = "/usr/share/oculus/preinstall.list";
+    private const string PREINSTALL_LIST = "/usr/share/orbylis/preinstall.list";
 
     public GenericArray<Component> load (AppStream.Pool pool) {
         string text = "";
@@ -18,7 +18,7 @@ namespace Feedback.InstalledApps {
         }
 
         var preinstalled = AppList.parse_preinstall (text);
-        var from_oculus = AppList.parse_origins (flatpak_origins ());
+        var from_orbylis = AppList.parse_origins (flatpak_origins ());
         var found = new HashTable<string, Component> (str_hash, str_equal);
 
         foreach (var info in AppInfo.get_all ()) {
@@ -35,7 +35,7 @@ namespace Feedback.InstalledApps {
                 app_id = desktop.get_string ("X-Flatpak") ?? base_name;
             }
 
-            if (!AppList.should_list (app_id, origin, info.should_show (), preinstalled, from_oculus)) {
+            if (!AppList.should_list (app_id, origin, info.should_show (), preinstalled, from_orbylis)) {
                 continue;
             }
 
@@ -57,7 +57,7 @@ namespace Feedback.InstalledApps {
                     : pool_bugtracker (pool, desktop_id, base_name)
             };
             // An app we ship that names no tracker is still ours to hear about
-            if (found[app_id].bugtracker == null && from_oculus.contains (app_id)) {
+            if (found[app_id].bugtracker == null && from_orbylis.contains (app_id)) {
                 found[app_id].bugtracker = Routing.CENTRAL_URL;
             }
         }

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -15,7 +15,7 @@ public class Feedback.CrashWatcher : Object {
     private const int64 QUIET_SECONDS = 24 * 60 * 60;
 
     private DBusConnection bus;
-    private GLib.Settings settings = new GLib.Settings ("com.oculusdesktop.feedback");
+    private GLib.Settings settings = new GLib.Settings ("org.orbylis.feedback");
     // Notification id to the process that crashed
     private HashTable<uint, string> offered = new HashTable<uint, string> (direct_hash, direct_equal);
 
@@ -63,7 +63,7 @@ public class Feedback.CrashWatcher : Object {
         }
         // A part of the desktop with no launcher of its own
         if (crashed.component == null) {
-            var short_name = found.has_prefix (AppList.OCULUS_ID_PREFIX) ? found.substring (AppList.OCULUS_ID_PREFIX.length) : found;
+            var short_name = found.has_prefix (AppList.ORBYLIS_ID_PREFIX) ? found.substring (AppList.ORBYLIS_ID_PREFIX.length) : found;
             crashed.component = new Component () {
                 id = found,
                 name = short_name.substring (0, 1).up () + short_name.substring (1),
@@ -117,10 +117,10 @@ public class Feedback.CrashWatcher : Object {
 
         var actions = new string[] { "default", _("Report"), "report", _("Look Into It"), "off", _("Don’t Show These") };
         var hints = new VariantBuilder (new VariantType ("a{sv}"));
-        hints.add ("{sv}", "desktop-entry", new Variant.string ("com.oculusdesktop.feedback"));
+        hints.add ("{sv}", "desktop-entry", new Variant.string ("org.orbylis.feedback"));
         try {
             var reply = yield bus.call (NOTIFICATIONS, NOTIFICATIONS_PATH, NOTIFICATIONS, "Notify",
-                new Variant ("(susss^asa{sv}i)", "Feedback", (uint32) 0, "com.oculusdesktop.feedback",
+                new Variant ("(susss^asa{sv}i)", "Feedback", (uint32) 0, "org.orbylis.feedback",
                     _("%s closed unexpectedly").printf (crashed.component.name),
                     _("Feedback can look into what happened and help you report it."), actions, hints, -1),
                 new VariantType ("(u)"), DBusCallFlags.NONE, -1);
@@ -134,7 +134,7 @@ public class Feedback.CrashWatcher : Object {
 
     // Whether this program has not been offered lately; says so for next time
     private bool due (string id) {
-        var folder = Path.build_filename (Environment.get_user_state_dir (), "oculus-feedback");
+        var folder = Path.build_filename (Environment.get_user_state_dir (), "orbylis-feedback");
         DirUtils.create_with_parents (folder, 0700);
         var file = Path.build_filename (folder, "offered");
         var seen = new KeyFile ();

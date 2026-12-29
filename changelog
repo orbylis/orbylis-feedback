@@ -1,39 +1,39 @@
-* Mon Dec 28 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+* Mon Dec 28 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-11
 - feat: see-through flat pages under Stained Glass, with Marble
-- Docs: maintained by Oculus, not a fork [skip ci]
+- Docs: maintained by Orbylis, not a fork [skip ci]
 
-* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+* Sun Dec 27 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-10
 - fix: keep the category rows roomy without Granite's own list padding
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-9
 - test: open links in a stand-in browser
 - test: cover the window, report flow, investigators and crash watcher
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-8
 - ci: release from a green main
 - test: cover filing and signing in with the GitHub CLI; run tests in CI
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
-- Open reports drafted by coding agents (--draft), list every Oculus app, stop scrubbing the default computer name
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-7
+- Open reports drafted by coding agents (--draft), list every Orbylis app, stop scrubbing the default computer name
 
-* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
-- List every Oculus and default app, file reports with gh, investigate with AI, offer to report crashes
+* Thu Dec 24 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-6
+- List every Orbylis and default app, file reports with gh, investigate with AI, offer to report crashes
 
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
-- Offer Oculus Web as a feedback app instead of GNOME Web
+* Wed Dec 23 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-5
+- Offer Orbylis Web as a feedback app instead of GNOME Web
 
-* Mon Dec 21 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+* Mon Dec 21 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-5
 - List Fonts instead of GNOME Font Viewer
 
-* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+* Sat Dec 19 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-3
 - List Archives instead of File Roller; merge upstream translations
 
-* Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+* Wed Dec 09 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-2
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
-* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.1); app IDs are com.oculusdesktop.*
+* Sat Dec 05 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-1
+- Orbylis Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.1); app IDs are org.orbylis.*
 
-* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.1-1
+* Thu Dec 03 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.1-1
 - Initial package from tag 8.1.1
 

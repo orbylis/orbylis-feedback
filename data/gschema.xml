@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema path="/com/oculusdesktop/feedback/" id="com.oculusdesktop.feedback">
+  <schema path="/org/orbylis/feedback/" id="org.orbylis.feedback">
     <key name="window-maximized" type="b">
       <default>false</default>
       <summary>Whether the window was maximized on last run</summary>

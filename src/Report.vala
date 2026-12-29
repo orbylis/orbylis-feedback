@@ -1,10 +1,10 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
- * The issue as it will be posted. The sections follow ISSUE_TEMPLATE/bug_report.yml of oculus-desktop/.github, so a
+ * The issue as it will be posted. The sections follow ISSUE_TEMPLATE/bug_report.yml of orbylis/.github, so a
  * report from here reads like one from the web form. The text is not translated: the tracker is in English.
  */
 public class Feedback.Report : Object {
@@ -48,7 +48,7 @@ public class Feedback.Report : Object {
             return "Accounts (systemd-homed / oo7)";
         }
 
-        return component_id.has_prefix ("com.oculusdesktop.") ? "Pantheon desktop" : "Other";
+        return component_id.has_prefix ("org.orbylis.") ? "Pantheon desktop" : "Other";
     }
 
     public string full_title () {

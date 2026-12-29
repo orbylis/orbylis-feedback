@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -24,7 +24,7 @@ namespace Feedback.ModelChoice {
     }
 
     /**
-     * @param catalog_json the service's /oculus/v1/catalog
+     * @param catalog_json the service's /orbylis/v1/catalog
      * @param installed ids of the models it has
      * @return the models fit for debugging, best first
      */

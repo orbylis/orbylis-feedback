@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 // The window, the report flow and the investigators. Every program they run is a shell script here, the model service
@@ -163,7 +163,7 @@ private void write_programs () {
     if [ -e "$F/accept" ]; then rm "$F/accept"; touch "$F/signed-in"; else rm "$F/refuse"; exit 1; fi ;;
 "issue create") cat > "$F/body"; echo "$*" > "$F/issue"
     if [ -e "$F/post-fails" ]; then echo 'HTTP 502' >&2; exit 1; fi
-    echo https://github.com/oculus-desktop/os-image/issues/7 ;;
+    echo https://github.com/orbylis/issues/issues/7 ;;
 esac""");
     program ("journalctl", """case "$*" in
 *--follow*) cat "$F/follow.json" 2>/dev/null; exec sleep 30 ;;
@@ -181,19 +181,19 @@ esac""");
     program ("eu-stack", """printf 'PID 4242 - core\nTID 4242:\n#0  0x0000000000001000 drift_main_window_load\n    /src/MainWindow.vala:3\nTID 4243:\n#0  0x1 poll\n'""");
     program ("rpm", """case "$1" in
 -qf) case "$*" in
-    */usr/bin/oculus-thing*) printf 'oculus-thing\n' ;;
-    *oculus-drift*) printf 'oculus-drift-27.0-3.fc45' ;;
+    */usr/bin/orbylis-thing*) printf 'orbylis-thing\n' ;;
+    *orbylis-drift*) printf 'orbylis-drift-27.0-3.fc45' ;;
     *) exit 1 ;;
     esac ;;
 -q) case "$*" in
     *nothing*) exit 1 ;;
-    *) echo 'oculus-drift-27.0-3.fc45' ;;
+    *) echo 'orbylis-drift-27.0-3.fc45' ;;
     esac ;;
 esac""");
     program ("flatpak", """case "$1" in
-list) printf 'com.oculusdesktop.Drift\toculus\norg.example.Paint\toculus\n' ;;
+list) printf 'org.orbylis.Drift\torbylis\norg.example.Paint\torbylis\n' ;;
 info) case "$*" in
-    *--show-origin*org.example.Flat*) echo oculus ;;
+    *--show-origin*org.example.Flat*) echo orbylis ;;
     *--show-origin*) exit 1 ;;
     *--show-permissions*) echo '[Context]'; echo 'shared=network;' ;;
     *nothing*) exit 1 ;;
@@ -203,7 +203,7 @@ info) case "$*" in
     esac ;;
 esac""");
     program ("rpm-ostree", """cat <<'END'
-{"deployments":[{"booted":false},{"booted":true,"container-image-reference":"ostree-image-signed:docker://ghcr.io/oculus-desktop/os-image:latest","container-image-reference-digest":"sha256:feed","version":"45.1","requested-packages":["htop","tmux"]}]}
+{"deployments":[{"booted":false},{"booted":true,"container-image-reference":"ostree-image-signed:docker://ghcr.io/orbylis/os-image:latest","container-image-reference-digest":"sha256:feed","version":"45.1","requested-packages":["htop","tmux"]}]}
 END""");
     program ("uname", "echo 7.3.0-test");
     program ("lspci", "echo '00:02.0 VGA compatible controller [0300]: Test GPU'; echo '00:1f.0 ISA bridge: other'");
@@ -256,11 +256,11 @@ private class FakeModels {
         server.add_handler (null, (s, message, path, query) => {
             var body = "{}";
             switch (path) {
-                case "/oculus/v1/status": body = "{\"enabled\": %s}".printf (enabled.to_string ()); break;
+                case "/orbylis/v1/status": body = "{\"enabled\": %s}".printf (enabled.to_string ()); break;
                 case "/v1/models": body = models; break;
-                case "/oculus/v1/catalog": body = catalog; break;
-                case "/oculus/v1/models": body = listed; break;
-                case "/oculus/v1/installs": body = "{\"installs\":[]}"; break;
+                case "/orbylis/v1/catalog": body = catalog; break;
+                case "/orbylis/v1/models": body = listed; break;
+                case "/orbylis/v1/installs": body = "{\"installs\":[]}"; break;
                 case "/v1/chat/completions":
                     requests += (string) message.get_request_body ().flatten ().get_data ();
                     var answer = answers.length > 0 ? answers[0] : said ("nothing");
@@ -334,7 +334,7 @@ private class FakeNotifications : Object {
     public signal void action_invoked (uint id, string action);
 }
 
-[DBus (name = "com.oculusdesktop.Pairing1")]
+[DBus (name = "org.orbylis.Pairing1")]
 private class FakePairing : Object {
     [DBus (visible = false)]
     public string list = "[]";
@@ -348,7 +348,7 @@ private class FakePairing : Object {
     }
 }
 
-[DBus (name = "com.oculusdesktop.Models1")]
+[DBus (name = "org.orbylis.Models1")]
 private class FakeInstaller : Object {
     [DBus (visible = false)]
     public string[] started = {};
@@ -367,10 +367,10 @@ private class FakeDesktop {
         try {
             var bus = Bus.get_sync (BusType.SESSION);
             bus.register_object ("/org/freedesktop/Notifications", notifications);
-            bus.register_object ("/com/oculusdesktop/Pairing1", pairing);
-            bus.register_object ("/com/oculusdesktop/Models1", installer);
-            foreach (unowned var name in new string[] { "org.freedesktop.Notifications", "com.oculusdesktop.Pairing1",
-                                                        "com.oculusdesktop.Models1" }) {
+            bus.register_object ("/org/orbylis/Pairing1", pairing);
+            bus.register_object ("/org/orbylis/Models1", installer);
+            foreach (unowned var name in new string[] { "org.freedesktop.Notifications", "org.orbylis.Pairing1",
+                                                        "org.orbylis.Models1" }) {
                 bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
                                new Variant ("(su)", name, 4), null, DBusCallFlags.NONE, -1);
             }
@@ -397,7 +397,7 @@ private void set_up () {
         drop (name);
     }
     put ("signed-in", "");
-    put ("journal", "Dec 25 host com.oculusdesktop.Drift[4]: cannot open /home/someone/x\nDec 25 host other[5]: quiet\n");
+    put ("journal", "Dec 25 host org.orbylis.Drift[4]: cannot open /home/someone/x\nDec 25 host other[5]: quiet\n");
     local_models.enabled = true;
     local_models.catalog = CATALOG;
     local_models.models = "{\"data\":[{\"id\":\"small\"}]}";
@@ -424,8 +424,8 @@ private void tear_down () {
 
 private Component drift () {
     return new Component () {
-        id = "com.oculusdesktop.Drift", name = "Drift", category = APPS, flatpak = true,
-        bugtracker = "https://github.com/oculus-desktop/oculus-drift/issues"
+        id = "org.orbylis.Drift", name = "Drift", category = APPS, flatpak = true,
+        bugtracker = "https://github.com/orbylis/orbylis-drift/issues"
     };
 }
 
@@ -486,7 +486,7 @@ private void test_system_info () {
     SystemInfo.collect.begin ((obj, res) => {
         var info = SystemInfo.collect.end (res);
         assert_cmpstr (info.image_digest, CompareOperator.EQ, "sha256:feed");
-        assert_true (info.status.contains ("Booted image: ghcr.io/oculus-desktop/os-image:latest\n"));
+        assert_true (info.status.contains ("Booted image: ghcr.io/orbylis/os-image:latest\n"));
         assert_true (info.status.contains ("Layered packages: htop tmux"));
         assert_true (info.hardware.contains ("Kernel: 7.3.0-test"));
         assert_true (info.hardware.contains ("Test GPU"));
@@ -514,8 +514,8 @@ private void test_versions () {
                    CompareOperator.EQ, "commit abcdef");
     assert_cmpstr (version_of (new Component () { id = "org.example.nothing", flatpak = true }), CompareOperator.EQ, "");
     assert_cmpstr (version_of (new Component () { id = "panel" }), CompareOperator.EQ, "");
-    assert_cmpstr (version_of (new Component () { id = "drift", desktop_file = "/x/oculus-drift.desktop" }),
-                   CompareOperator.EQ, "oculus-drift-27.0-3.fc45");
+    assert_cmpstr (version_of (new Component () { id = "drift", desktop_file = "/x/orbylis-drift.desktop" }),
+                   CompareOperator.EQ, "orbylis-drift-27.0-3.fc45");
 }
 
 private Json.Object core_entry () {
@@ -523,11 +523,11 @@ private Json.Object core_entry () {
     object.set_string_member ("COREDUMP_PID", "4242");
     object.set_string_member ("COREDUMP_TID", "4242");
     object.set_string_member ("COREDUMP_UID", "1000");
-    object.set_string_member ("COREDUMP_EXE", "/usr/bin/oculus-thing");
+    object.set_string_member ("COREDUMP_EXE", "/usr/bin/orbylis-thing");
     object.set_string_member ("COREDUMP_SIGNAL", "6");
     object.set_string_member ("COREDUMP_SIGNAL_NAME", "SIGABRT");
     object.set_string_member ("COREDUMP_TIMESTAMP", "1766600000000000");
-    object.set_string_member ("COREDUMP_CMDLINE", "oculus-thing --start");
+    object.set_string_member ("COREDUMP_CMDLINE", "orbylis-thing --start");
     object.set_string_member ("COREDUMP_FILENAME", at ("journal"));
     object.set_string_member ("COREDUMP_ENVIRON", "G_DEBUG=fatal-criticals\nSECRET=x");
     object.set_string_member ("COREDUMP_PROC_MAPS", "00-01 r-xp 0 0 0 /opt/addon/libextra.so\n");
@@ -546,7 +546,7 @@ private void write_crash () {
 
 private void test_crash_record () {
     write_crash ();
-    put ("coredumps", "Thu 2025-12-25 08:26:15 EST 4242 1000 1000 SIGABRT present /usr/bin/oculus-thing 1M\n");
+    put ("coredumps", "Thu 2025-12-25 08:26:15 EST 4242 1000 1000 SIGABRT present /usr/bin/orbylis-thing 1M\n");
     var loop = new MainLoop ();
     CrashRecord.collect.begin ("4242", 20000, (obj, res) => {
         var record = CrashRecord.collect.end (res);
@@ -563,7 +563,7 @@ private void test_crash_record () {
     });
     loop.run ();
     // The core unpacked to read the stack is not left behind
-    var cache = Path.build_filename (Environment.get_user_cache_dir (), "oculus-feedback");
+    var cache = Path.build_filename (Environment.get_user_cache_dir (), "orbylis-feedback");
     try {
         var dir = Dir.open (cache);
         unowned string? name;
@@ -576,7 +576,7 @@ private void test_crash_record () {
 
     // With no journal entry, what coredumpctl prints, without what identifies the PC
     loop = new MainLoop ();
-    Diagnostics.crash_of.begin ("com.oculusdesktop.Thing", "77", 2000, (obj, res) => {
+    Diagnostics.crash_of.begin ("org.orbylis.Thing", "77", 2000, (obj, res) => {
         var record = Diagnostics.crash_of.end (res);
         assert_true (record.contains ("Signal: 6"));
         assert_false (record.contains ("Boot ID"));
@@ -586,7 +586,7 @@ private void test_crash_record () {
 
     // The newest crash of the component, found by the program's path
     loop = new MainLoop ();
-    Diagnostics.crash_of.begin ("com.oculusdesktop.Thing", "", 2000, (obj, res) => {
+    Diagnostics.crash_of.begin ("org.orbylis.Thing", "", 2000, (obj, res) => {
         assert_true (Diagnostics.crash_of.end (res).contains ("SIGABRT"));
         loop.quit ();
     });
@@ -597,13 +597,13 @@ private void test_crash_record () {
 private void test_source_tree () {
     var loop = new MainLoop ();
     SourceTree? tree = null;
-    SourceTree.fetch.begin ("com.oculusdesktop.Drift", "oculus-drift-27.0-3.fc45", (obj, res) => {
+    SourceTree.fetch.begin ("org.orbylis.Drift", "orbylis-drift-27.0-3.fc45", (obj, res) => {
         tree = SourceTree.fetch.end (res);
         loop.quit ();
     });
     loop.run ();
     assert_nonnull (tree);
-    assert_cmpstr (tree.repository, CompareOperator.EQ, "oculus-drift");
+    assert_cmpstr (tree.repository, CompareOperator.EQ, "orbylis-drift");
     assert_cmpstr (tree.commit, CompareOperator.EQ, "0123abcd");
     assert_true (tree.read ("src/MainWindow.vala", 2, 1).contains ("waits here"));
     assert_cmpstr (tree.read ("../../etc/passwd", 1), CompareOperator.EQ, "");
@@ -616,7 +616,7 @@ private void test_source_tree () {
     loop.run ();
 
     loop = new MainLoop ();
-    tree.locate.begin ("#0  0x1000 drift_main_window_load (com.oculusdesktop.Drift + 0x10)\n", 4, (obj, res) => {
+    tree.locate.begin ("#0  0x1000 drift_main_window_load (org.orbylis.Drift + 0x10)\n", 4, (obj, res) => {
         var frames = tree.locate.end (res);
         assert_cmpint (frames.length, CompareOperator.EQ, 1);
         assert_cmpstr (frames[0].path, CompareOperator.EQ, "src/MainWindow.vala");
@@ -668,7 +668,7 @@ private void test_write_by_hand () {
     var body = reviewed (flow);
     assert_true (body.contains ("It froze"));
     assert_true (body.contains ("It opens"));
-    assert_true (body.contains ("com.oculusdesktop.Drift"));
+    assert_true (body.contains ("org.orbylis.Drift"));
     assert_true (body.contains ("SIGABRT"));
     // What names the person is gone
     assert_false (body.contains ("/home/someone"));
@@ -690,7 +690,7 @@ private void test_write_by_hand () {
 }
 
 private void test_draft () {
-    var draft = Draft.parse ("""{"component":"com.oculusdesktop.Drift","title":"Agent's title","what_happened":"It hung","expected":"No hang","steps":"1. Start","cause":"A loop","area":"Pantheon desktop","written_by":"Some Agent"}""");
+    var draft = Draft.parse ("""{"component":"org.orbylis.Drift","title":"Agent's title","what_happened":"It hung","expected":"No hang","steps":"1. Start","cause":"A loop","area":"Pantheon desktop","written_by":"Some Agent"}""");
     assert_nonnull (draft);
     drop ("signed-in");
     var flow = open_flow (drift (), "", draft);
@@ -788,7 +788,7 @@ private void test_codex () {
 
 private void test_local_model () {
     write_crash ();
-    put ("coredumps", "Thu 2025-12-25 08:26:15 EST 4242 1000 1000 SIGABRT present /usr/bin/oculus-drift 1M\n");
+    put ("coredumps", "Thu 2025-12-25 08:26:15 EST 4242 1000 1000 SIGABRT present /usr/bin/orbylis-drift 1M\n");
     local_models.answers = {
         FakeModels.called ("system_info", "{}"),
         FakeModels.called ("app_info", "{}"),
@@ -925,7 +925,7 @@ private RepoRow? row (Gtk.Widget window, string name) {
 private void test_window_lists () {
     var window = open_window ();
     assert_cmpstr (row (window, "Drift").component.bugtracker, CompareOperator.EQ,
-                   "https://github.com/oculus-desktop/oculus-drift/issues");
+                   "https://github.com/orbylis/orbylis-drift/issues");
     assert_true (row (window, "Drift").component.flatpak);
     var send = find_button (window, "Send Feedback…");
     assert_false (send.sensitive);
@@ -955,14 +955,14 @@ private void test_window_draft_and_crash () {
     var window = new MainWindow (app);
     window.present ();
     // Asked before the apps are known: opened once they are
-    window.report_draft (Draft.parse ("""{"component":"com.oculusdesktop.Drift","what_happened":"It hung"}"""));
+    window.report_draft (Draft.parse ("""{"component":"org.orbylis.Drift","what_happened":"It hung"}"""));
     assert_true (reviewed_in (window).contains ("It hung"));
 
     var other = open_window ();
     other.report_draft (Draft.parse ("""{"component":"nothing","what_happened":"x"}"""));
     until (() => window_titled ("This report cannot be filed here") != null, "the refusal");
     // Part of the image, with no launcher
-    other.report_draft (Draft.parse ("""{"component":"oculus-thing","what_happened":"Part of the image"}"""));
+    other.report_draft (Draft.parse ("""{"component":"orbylis-thing","what_happened":"Part of the image"}"""));
     assert_true (reviewed_in (other).contains ("Part of the image"));
 
     write_crash ();
@@ -1024,7 +1024,7 @@ private int check_command (string input) {
 }
 
 private void test_check_command () {
-    assert_cmpint (check_command ("{\"tool_input\":{\"command\":\"rpm -q oculus-drift\"}}"), CompareOperator.EQ, 0);
+    assert_cmpint (check_command ("{\"tool_input\":{\"command\":\"rpm -q orbylis-drift\"}}"), CompareOperator.EQ, 0);
     assert_cmpint (check_command ("{\"tool_input\":{\"command\":\"rm -rf /\"}}"), CompareOperator.EQ, 2);
     assert_cmpint (check_command ("not json"), CompareOperator.EQ, 2);
 }
@@ -1044,7 +1044,7 @@ private void test_watching_for_crashes () {
     spin (1000);
     // Once a day for one program, and nothing for one that was told to stop
     assert_cmpint (desktop.notifications.shown.length, CompareOperator.EQ, shown + 1);
-    assert_cmpstr (desktop.notifications.shown[shown], CompareOperator.EQ, "Oculus-thing closed unexpectedly");
+    assert_cmpstr (desktop.notifications.shown[shown], CompareOperator.EQ, "Orbylis-thing closed unexpectedly");
 
     desktop.notifications.action_invoked (1, "off");
     desktop.notifications.action_invoked (9, "off");
@@ -1118,8 +1118,8 @@ public static int main (string[] args) {
     Environment.set_variable ("XDG_RUNTIME_DIR", at ("run"), true);
     Environment.set_variable ("XDG_DATA_DIRS", at ("flatpak/exports/share") + ":/usr/share", true);
     Environment.set_variable ("PATH", at ("bin") + ":/usr/bin:/bin", true);
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", at ("models.sock"), true);
-    Environment.set_variable ("OCULUS_AI_POLICY_DIR", at ("policy"), true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", at ("models.sock"), true);
+    Environment.set_variable ("ORBYLIS_AI_POLICY_DIR", at ("policy"), true);
     Environment.set_variable ("GSETTINGS_BACKEND", "memory", true);
     Environment.set_variable ("GIO_USE_VFS", "local", true);
     write_programs ();
@@ -1129,7 +1129,7 @@ public static int main (string[] args) {
          + "MimeType=x-scheme-handler/http;x-scheme-handler/https;\n");
     put ("config/mimeapps.list", "[Default Applications]\nx-scheme-handler/http=browser.desktop\n"
          + "x-scheme-handler/https=browser.desktop\n");
-    install_app ("com.oculusdesktop.Drift", "Drift", "https://github.com/oculus-desktop/oculus-drift/issues");
+    install_app ("org.orbylis.Drift", "Drift", "https://github.com/orbylis/orbylis-drift/issues");
     install_app ("org.example.Paint", "Paint", "https://example.invalid/bugs");
 
     Test.init (ref args);
@@ -1152,7 +1152,7 @@ public static int main (string[] args) {
     paired_models = new FakeModels (at ("paired.sock"));
     desktop = new FakeDesktop ();
     app = new Feedback.Application ();
-    app.application_id = "com.oculusdesktop.feedback.test";
+    app.application_id = "org.orbylis.feedback.test";
     try {
         app.register (null);
     } catch (Error e) {

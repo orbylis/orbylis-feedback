@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 using Feedback;
@@ -64,10 +64,10 @@ void test_codex_events () {
 }
 
 private void test_log_lines () {
-    var files = "com.oculusdesktop.files";
-    assert_true (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc com.oculusdesktop.files[12]: broke", files));
-    assert_true (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc io.elementary.files[12]: broke", files));
-    assert_true (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc systemd[1]: app-flatpak-com.oculusdesktop.files-9.scope: Failed", files));
+    var files = "org.orbylis.files";
+    assert_true (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc org.orbylis.files[12]: broke", files));
+    assert_true (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc org.orbylis.files[12]: broke", files));
+    assert_true (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc systemd[1]: app-flatpak-org.orbylis.files-9.scope: Failed", files));
     assert_false (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc podman[12]: createFiles=abc, files=3", files));
     assert_cmpint (Feedback.Diagnostics.clip_line (string.nfill (5000, 'a')).length, CompareOperator.LT, 400);
 }
@@ -121,7 +121,7 @@ private void test_crash_record () {
 private void test_what_is_known () {
     var local = Feedback.CrashRecord.installed_from ("/home/sam/build/app", "", "");
     assert_true (local.contains ("local build"));
-    assert_cmpstr (Feedback.CrashRecord.installed_from ("/app/bin/web", "com.oculusdesktop.web", ""), CompareOperator.EQ, "the Flatpak com.oculusdesktop.web");
+    assert_cmpstr (Feedback.CrashRecord.installed_from ("/app/bin/web", "org.orbylis.web", ""), CompareOperator.EQ, "the Flatpak org.orbylis.web");
     assert_cmpstr (Feedback.CrashRecord.installed_from ("/usr/bin/mutter", "", "mutter-50-1"), CompareOperator.EQ, "the OS package mutter-50-1");
 
     var brief = new Feedback.Brief () { component_name = "Drift", installed_as = "a Flatpak 1.0", area = "Pantheon desktop" };
@@ -146,9 +146,9 @@ private void scratch_down () {
 }
 
 private void test_source () {
-    assert_cmpstr (Feedback.SourceTree.repository_of ("com.oculusdesktop.Drift"), CompareOperator.EQ, "oculus-drift");
+    assert_cmpstr (Feedback.SourceTree.repository_of ("org.orbylis.Drift"), CompareOperator.EQ, "orbylis-drift");
     assert_cmpstr (Feedback.SourceTree.repository_of ("org.gnome.Papers"), CompareOperator.EQ, "");
-    assert_cmpstr (Feedback.SourceTree.tag_of ("oculus-files-27.0-13.fc45"), CompareOperator.EQ, "27.0-13");
+    assert_cmpstr (Feedback.SourceTree.tag_of ("orbylis-files-27.0-13.fc45"), CompareOperator.EQ, "27.0-13");
 
     try {
         var folder = scratch;
@@ -156,11 +156,11 @@ private void test_source () {
         var file = Path.build_filename (folder, "src", "A.vala");
         FileUtils.set_contents (file, "class A {\n    settings = new Settings (id);\n}\n");
         FileUtils.symlink ("/etc/hostname", Path.build_filename (folder, "src", "B.vala"));
-        var source = new Feedback.SourceTree ("oculus-a", folder, "abc");
+        var source = new Feedback.SourceTree ("orbylis-a", folder, "abc");
 
         var cited = source.cite ("src/A.vala:2 no schema\nsrc/A.vala:99 made up\nsrc/Nope.vala:1 made up\n"
             + "../../etc/passwd.txt:1 outside\nsrc/B.vala:1 a link out");
-        assert_cmpstr (cited, CompareOperator.EQ, "- [`src/A.vala:2`](https://github.com/oculus-desktop/oculus-a/blob/abc/src/A.vala#L2): "
+        assert_cmpstr (cited, CompareOperator.EQ, "- [`src/A.vala:2`](https://github.com/orbylis/orbylis-a/blob/abc/src/A.vala#L2): "
             + "`settings = new Settings (id);` — no schema\n");
         assert_false (source.cite ("src/A.vala:2 settings = new Settings (id);").contains ("—"));
 

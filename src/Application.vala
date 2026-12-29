@@ -23,13 +23,13 @@ public class Feedback.Application : Gtk.Application {
 
     public Application () {
         Object (
-            application_id: "com.oculusdesktop.feedback",
+            application_id: "org.orbylis.feedback",
             flags: ApplicationFlags.HANDLES_COMMAND_LINE
         );
     }
 
     static construct {
-        settings = new Settings ("com.oculusdesktop.feedback");
+        settings = new Settings ("org.orbylis.feedback");
         localize ();
     }
 

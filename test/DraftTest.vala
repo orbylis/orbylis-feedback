@@ -1,15 +1,15 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 void main (string[] args) {
     Test.init (ref args);
 
     Test.add_func ("/draft/reads a report", () => {
-        var draft = Feedback.Draft.parse ("""{"component":"com.oculusdesktop.mail","title":"T","what_happened":"It closed","steps":"a\nb","written_by":"Claude Code","expected":"It stays"}""");
+        var draft = Feedback.Draft.parse ("""{"component":"org.orbylis.mail","title":"T","what_happened":"It closed","steps":"a\nb","written_by":"Claude Code","expected":"It stays"}""");
         assert_nonnull (draft);
-        assert_cmpstr (draft.component_id, CompareOperator.EQ, "com.oculusdesktop.mail");
+        assert_cmpstr (draft.component_id, CompareOperator.EQ, "org.orbylis.mail");
         assert_cmpstr (draft.written_by, CompareOperator.EQ, "Claude Code");
         assert_cmpstr (draft.expected, CompareOperator.EQ, "It stays");
         assert_cmpstr (draft.reply.what_happened, CompareOperator.EQ, "It closed");

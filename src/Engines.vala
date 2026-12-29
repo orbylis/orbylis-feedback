@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /** Everything that can investigate on this person's behalf, and what would be worth installing */
 namespace Feedback.Engines {
-    private const string APP_ID = "com.oculusdesktop.feedback";
+    private const string APP_ID = "org.orbylis.feedback";
 
     public class Engine : Object {
         // Remembered as the last choice
@@ -37,7 +37,7 @@ namespace Feedback.Engines {
 
     /** Whether a parent leaves this feature on for the account ("agents", "downloads"): the rule Marble applies to "ask" */
     public bool parent_permits (string feature) {
-        var dir = Environment.get_variable ("OCULUS_AI_POLICY_DIR") ?? "/var/lib/oculus-family-ai";
+        var dir = Environment.get_variable ("ORBYLIS_AI_POLICY_DIR") ?? "/var/lib/orbylis-family-ai";
         string text;
         try {
             FileUtils.get_contents (Path.build_filename (dir, ((uint) Posix.getuid ()).to_string ()), out text);
@@ -55,8 +55,8 @@ namespace Feedback.Engines {
     }
 
     public string local_socket () {
-        return Environment.get_variable ("OCULUS_MODELS_SOCKET")
-            ?? Path.build_filename (Environment.get_user_runtime_dir (), "oculus-models", "api.sock");
+        return Environment.get_variable ("ORBYLIS_MODELS_SOCKET")
+            ?? Path.build_filename (Environment.get_user_runtime_dir (), "orbylis-models", "api.sock");
     }
 
     private class Service : Object {
@@ -88,7 +88,7 @@ namespace Feedback.Engines {
                 installed.add (element.get_object ().get_string_member ("id"));
             }
 
-            result.ranked = ModelChoice.rank (yield get_json (socket, "/oculus/v1/catalog"), installed);
+            result.ranked = ModelChoice.rank (yield get_json (socket, "/orbylis/v1/catalog"), installed);
         } catch (Error e) {
             debug ("No model service at %s: %s", socket, e.message);
             return null;
@@ -117,7 +117,7 @@ namespace Feedback.Engines {
         return null;
     }
 
-    [DBus (name = "com.oculusdesktop.Pairing1")]
+    [DBus (name = "org.orbylis.Pairing1")]
     private interface Pairing : Object {
         public abstract async string peers () throws Error;
         public abstract async string open_channel (string peer, string service) throws Error;
@@ -126,7 +126,7 @@ namespace Feedback.Engines {
     // A better model on one of the person's other computers, ranked above `floor`
     private async void add_paired (Found found, int floor) {
         try {
-            Pairing pairing = yield Bus.get_proxy (BusType.SESSION, "com.oculusdesktop.Pairing1", "/com/oculusdesktop/Pairing1");
+            Pairing pairing = yield Bus.get_proxy (BusType.SESSION, "org.orbylis.Pairing1", "/org/orbylis/Pairing1");
             var parser = new Json.Parser ();
             parser.load_from_data (yield pairing.peers ());
             foreach (var element in parser.get_root ().get_array ().get_elements ()) {
@@ -136,7 +136,7 @@ namespace Feedback.Engines {
                 }
 
                 var name = peer.get_string_member ("name");
-                var socket = yield pairing.open_channel (peer.get_string_member ("id"), "oculus-models");
+                var socket = yield pairing.open_channel (peer.get_string_member ("id"), "orbylis-models");
                 var remote = yield service (socket);
                 if (remote == null) {
                     continue;

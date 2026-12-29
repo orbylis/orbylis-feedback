@@ -1,22 +1,22 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 using Feedback.AppList;
 
 GenericSet<string> preinstalled () {
-    return parse_preinstall ("# defaults\n\norg.gnome.Papers\ncom.oculusdesktop.web\n");
+    return parse_preinstall ("# defaults\n\norg.gnome.Papers\ncom.orbylis.web\n");
 }
 
-GenericSet<string> from_oculus () {
-    return parse_origins ("com.valvesoftware.Steam\toculus\norg.xodusgaming.nexus\tflathub\n");
+GenericSet<string> from_orbylis () {
+    return parse_origins ("com.valvesoftware.Steam\torbylis\norg.xodusgaming.nexus\tflathub\n");
 }
 
 void test_preinstall_list () {
     var apps = preinstalled ();
     assert_true (apps.contains ("org.gnome.Papers"));
-    assert_true (apps.contains ("com.oculusdesktop.web"));
+    assert_true (apps.contains ("org.orbylis.web"));
     assert_cmpuint (apps.length, CompareOperator.EQ, 2);
 }
 
@@ -28,35 +28,35 @@ void test_sources () {
 }
 
 void test_flatpak_apps () {
-    assert_true (should_list ("com.oculusdesktop.quill", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
+    assert_true (should_list ("org.orbylis.quill", Origin.FLATPAK, true, preinstalled (), from_orbylis ()));
     // Captive Network Assistant is hidden from the launcher
-    assert_true (should_list ("com.oculusdesktop.capnet-assist", Origin.FLATPAK, false, preinstalled (), from_oculus ()));
-    assert_true (should_list ("org.gnome.Papers", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
-    // From the Oculus source, so ours to fix
-    assert_true (should_list ("com.valvesoftware.Steam", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
-    assert_false (should_list ("org.xodusgaming.nexus", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
+    assert_true (should_list ("org.orbylis.capnet-assist", Origin.FLATPAK, false, preinstalled (), from_orbylis ()));
+    assert_true (should_list ("org.gnome.Papers", Origin.FLATPAK, true, preinstalled (), from_orbylis ()));
+    // From the Orbylis source, so ours to fix
+    assert_true (should_list ("com.valvesoftware.Steam", Origin.FLATPAK, true, preinstalled (), from_orbylis ()));
+    assert_false (should_list ("org.xodusgaming.nexus", Origin.FLATPAK, true, preinstalled (), from_orbylis ()));
 }
 
 void test_image_and_user_apps () {
-    assert_true (should_list ("htop", Origin.IMAGE, true, preinstalled (), from_oculus ()));
-    assert_false (should_list ("some-helper", Origin.IMAGE, false, preinstalled (), from_oculus ()));
-    assert_false (should_list ("com.oculusdesktop.web.WebApp_1", Origin.OTHER, true, preinstalled (), from_oculus ()));
+    assert_true (should_list ("htop", Origin.IMAGE, true, preinstalled (), from_orbylis ()));
+    assert_false (should_list ("some-helper", Origin.IMAGE, false, preinstalled (), from_orbylis ()));
+    assert_false (should_list ("org.orbylis.web.WebApp_1", Origin.OTHER, true, preinstalled (), from_orbylis ()));
 }
 
 private void test_crashed () {
     var ids = new GenericSet<string> (str_hash, str_equal);
-    ids.add ("com.oculusdesktop.web");
+    ids.add ("org.orbylis.web");
     var programs = new HashTable<string, string> (str_hash, str_equal);
-    programs["com.oculusdesktop.files"] = "com.oculusdesktop.files";
+    programs["org.orbylis.files"] = "org.orbylis.files";
 
-    assert_cmpstr (Feedback.AppList.crashed ("/app/bin/web", "com.oculusdesktop.web", "", ids, programs), CompareOperator.EQ, "com.oculusdesktop.web");
+    assert_cmpstr (Feedback.AppList.crashed ("/app/bin/web", "org.orbylis.web", "", ids, programs), CompareOperator.EQ, "org.orbylis.web");
     assert_cmpstr (Feedback.AppList.crashed ("/app/bin/steam", "com.valvesoftware.Steam", "", ids, programs), CompareOperator.EQ, "");
-    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/com.oculusdesktop.files", "", "oculus-files", ids, programs), CompareOperator.EQ, "com.oculusdesktop.files");
+    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/org.orbylis.files", "", "orbylis-files", ids, programs), CompareOperator.EQ, "org.orbylis.files");
     programs["bash"] = "scripted";
     assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/bash", "", "bash", ids, programs), CompareOperator.EQ, "");
-    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/gala", "", "oculus-gala", ids, programs), CompareOperator.EQ, "gala");
+    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/gala", "", "orbylis-gala", ids, programs), CompareOperator.EQ, "gala");
     assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/mutter", "", "mutter", ids, programs), CompareOperator.EQ, "");
-    assert_cmpstr (Feedback.AppList.crashed ("/home/sam/build/com.oculusdesktop.files", "", "", ids, programs), CompareOperator.EQ, "");
+    assert_cmpstr (Feedback.AppList.crashed ("/home/sam/build/org.orbylis.files", "", "", ids, programs), CompareOperator.EQ, "");
 }
 
 public int main (string[] args) {

@@ -1,15 +1,15 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
- * The source of a component Oculus builds, from its public repository, so that a report can name the code that failed.
+ * The source of a component Orbylis builds, from its public repository, so that a report can name the code that failed.
  * What a model says about lines is not taken on trust: Feedback only repeats a file and line it can find there, and
  * quotes the line itself.
  */
 public class Feedback.SourceTree : Object {
-    private const string ORGANIZATION = "https://github.com/oculus-desktop/";
+    private const string ORGANIZATION = "https://github.com/orbylis/";
     private const int FOUND_MAX = 30;
     public const int SNIPPET_MAX = 30;
 
@@ -23,15 +23,15 @@ public class Feedback.SourceTree : Object {
 
     /** The repository a component is built from, "" when it is not one of ours by name */
     public static string repository_of (string component_id) {
-        if (!component_id.has_prefix ("com.oculusdesktop.")) {
+        if (!component_id.has_prefix ("org.orbylis.")) {
             return "";
         }
 
         var name = component_id.substring (component_id.last_index_of_char ('.') + 1).down ();
-        return Regex.match_simple ("^[a-z0-9][a-z0-9-]*$", name) ? "oculus-" + name : "";
+        return Regex.match_simple ("^[a-z0-9][a-z0-9-]*$", name) ? "orbylis-" + name : "";
     }
 
-    /** The release tag in an installed version such as "oculus-files-27.0-13.fc45", "" when there is none */
+    /** The release tag in an installed version such as "orbylis-files-27.0-13.fc45", "" when there is none */
     public static string tag_of (string version) {
         MatchInfo match;
         try {
@@ -48,7 +48,7 @@ public class Feedback.SourceTree : Object {
             return null;
         }
 
-        var cache = Path.build_filename (Environment.get_user_cache_dir (), "oculus-feedback", "source");
+        var cache = Path.build_filename (Environment.get_user_cache_dir (), "orbylis-feedback", "source");
         DirUtils.create_with_parents (cache, 0700);
         var folder = Path.build_filename (cache, repository);
         var tag = tag_of (version);

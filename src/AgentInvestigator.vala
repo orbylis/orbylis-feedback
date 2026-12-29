@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -41,7 +41,7 @@ public class Feedback.AgentInvestigator : Investigator {
 
     /** The program, wherever people's tools usually go: an app started from the launcher has a short PATH */
     public static string? find (Kind kind) {
-        var named = Environment.get_variable ("OCULUS_FEEDBACK_" + kind.binary ().up () + "_BINARY");
+        var named = Environment.get_variable ("ORBYLIS_FEEDBACK_" + kind.binary ().up () + "_BINARY");
         if (named != null && named != "") {
             return named;
         }
@@ -82,7 +82,7 @@ public class Feedback.AgentInvestigator : Investigator {
 
     // Under the home folder on purpose: a mise shim only finds a tool set in ~/mise.toml from inside it
     private static string work_root () {
-        var root = Path.build_filename (Environment.get_user_cache_dir (), "oculus-feedback");
+        var root = Path.build_filename (Environment.get_user_cache_dir (), "orbylis-feedback");
         DirUtils.create_with_parents (root, 0700);
         return root;
     }
@@ -129,7 +129,7 @@ public class Feedback.AgentInvestigator : Investigator {
         argv += "--json";
         // A permission profile rather than "--sandbox read-only", which lets every file be read. Passing --sandbox
         // as well would drop the profile.
-        var filesystem = new StringBuilder ("permissions.oculus.filesystem={\":root\"=\"read\"");
+        var filesystem = new StringBuilder ("permissions.orbylis.filesystem={\":root\"=\"read\"");
         foreach (unowned var path in SECRETS) {
             // Its sandbox cannot hide a path that goes through a link, as /home does here, or one that is not there
             var real = Posix.realpath (Environment.get_home_dir () + path.substring (1));
@@ -139,7 +139,7 @@ public class Feedback.AgentInvestigator : Investigator {
         }
         filesystem.append_c ('}');
         foreach (unowned var setting in new string[] {
-            "default_permissions=oculus", filesystem.str, "permissions.oculus.network={enabled=false}",
+            "default_permissions=orbylis", filesystem.str, "permissions.orbylis.network={enabled=false}",
             "approval_policy=\"never\""
         }) {
             argv += "-c";

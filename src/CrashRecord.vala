@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -390,7 +390,7 @@ namespace Feedback.CrashRecord {
         }
 
         // The core holds the program's memory: it is unpacked where only this person can read, and removed at once
-        var cache = Path.build_filename (Environment.get_user_cache_dir (), "oculus-feedback");
+        var cache = Path.build_filename (Environment.get_user_cache_dir (), "orbylis-feedback");
         DirUtils.create_with_parents (cache, 0700);
         var folder = DirUtils.mkdtemp (Path.build_filename (cache, "core-XXXXXX"));
         if (folder == null) {

@@ -19,13 +19,13 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     public MainWindow (Gtk.Application application) {
         Object (
             application: application,
-            icon_name: "com.oculusdesktop.feedback",
+            icon_name: "org.orbylis.feedback",
             title: _("Feedback")
         );
     }
 
     construct {
-        var image_icon = new Gtk.Image.from_icon_name ("com.oculusdesktop.feedback") {
+        var image_icon = new Gtk.Image.from_icon_name ("org.orbylis.feedback") {
             pixel_size = 48,
             valign = Gtk.Align.START
         };
@@ -338,7 +338,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         if (component == null) {
             var dialog = new Granite.MessageDialog.with_image_from_icon_name (
                 _("This report cannot be filed here"),
-                _("Feedback found nothing called %s among what came with Oculus Desktop. If you added it yourself, report it to the people who make it.").printf (draft.component_id),
+                _("Feedback found nothing called %s among what came with Orbylis Desktop. If you added it yourself, report it to the people who make it.").printf (draft.component_id),
                 "dialog-information", Gtk.ButtonsType.CLOSE
             ) { transient_for = this, modal = true };
             dialog.response.connect (() => dialog.destroy ());
@@ -349,7 +349,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         show_flow (new ReportFlow (component, "", draft));
     }
 
-    // A listed app, or else anything the OS image or the Oculus app source holds
+    // A listed app, or else anything the OS image or the Orbylis app source holds
     private async Component? component_of (string id) {
         foreach (var app in installed.data) {
             if (app.id == id && app.bugtracker != null) {
@@ -361,7 +361,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         var flatpak = false;
         if (!package.ok) {
             var origin = yield Run.command ({ "flatpak", "info", "--show-origin", id });
-            if (!origin.ok || origin.output.strip () != AppList.OCULUS_REMOTE) {
+            if (!origin.ok || origin.output.strip () != AppList.ORBYLIS_REMOTE) {
                 return null;
             }
 
@@ -500,7 +500,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
 
     // Components that host Settings pages and Wingpanel indicators (AppStream <extends>).
     // The io.elementary.* names are the pre-rename IDs; both are queried until every package ships the
-    // com.oculusdesktop.* IDs.
-    static string[] SETTINGS_HOSTS = { "com.oculusdesktop.settings", "io.elementary.settings" };
-    static string[] PANEL_HOSTS = { "com.oculusdesktop.wingpanel", "io.elementary.wingpanel" };
+    // org.orbylis.* IDs.
+    static string[] SETTINGS_HOSTS = { "org.orbylis.settings", "org.orbylis.settings" };
+    static string[] PANEL_HOSTS = { "org.orbylis.panel", "io.elementary.wingpanel" };
 }

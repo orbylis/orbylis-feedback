@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.feedback',
+    'org.orbylis.feedback',
     'vala', 'c',
     version: '27.0',
     meson_version: '>=0.58.0'

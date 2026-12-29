@@ -66,7 +66,7 @@ test('Filing through the GitHub CLI', github_test)
 # Skips without a display.
 configure_file(
     input: meson.project_source_root() / 'data' / 'gschema.xml',
-    output: 'com.oculusdesktop.feedback.gschema.xml',
+    output: 'org.orbylis.feedback.gschema.xml',
     copy: true
 )
 test_schemas = custom_target('test-schemas',

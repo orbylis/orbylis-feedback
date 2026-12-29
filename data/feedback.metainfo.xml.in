@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2019–2022 elementary, Inc. <contact@elementary.io> -->
 <component type="desktop-application">
-  <id>com.oculusdesktop.feedback</id>
-  <launchable type="desktop-id">com.oculusdesktop.feedback.desktop</launchable>
-  <translation type="gettext">com.oculusdesktop.feedback</translation>
+  <id>org.orbylis.feedback</id>
+  <launchable type="desktop-id">org.orbylis.feedback.desktop</launchable>
+  <translation type="gettext">org.orbylis.feedback</translation>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
 
   <name>Feedback</name>
   <summary>File issue reports</summary>
   <description>
-    <p>Browse installed components by category and report a problem with Oculus Desktop. Reports go to the Oculus Desktop issue tracker with the component and your OS version filled in.</p>
+    <p>Browse installed components by category and report a problem with Orbylis Desktop. Reports go to the Orbylis Desktop issue tracker with the component and your OS version filled in.</p>
     <p>Based on upstream work by elementary, Inc.</p>
   </description>
 
@@ -24,7 +24,7 @@
   <content_rating type="oars-1.1" />
 
   <provides>
-    <binary>com.oculusdesktop.feedback</binary>
+    <binary>org.orbylis.feedback</binary>
   </provides>
 
   <recommends>
@@ -36,19 +36,19 @@
     <control>touch</control>
   </supports>
 
-  <url type="homepage">https://oculusdesktop.com/</url>
-  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
-  <url type="help">https://oculusdesktop.com/help</url>
+  <url type="homepage">https://orbylis.org/</url>
+  <url type="bugtracker">https://github.com/orbylis/issues/issues</url>
+  <url type="help">https://orbylis.org/help</url>
 
-  <developer id="com.oculusdesktop">
-    <name>Oculus Desktop Project</name>
+  <developer id="org.orbylis">
+    <name>Orbylis Desktop Project</name>
   </developer>
-  <project_group>Oculus Desktop</project_group>
+  <project_group>Orbylis Desktop</project_group>
 
   <releases>
     <release version="27.0" date="2026-12-05" urgency="medium">
       <description>
-        <p>Part of Oculus Desktop 27.0.</p>
+        <p>Part of Orbylis Desktop 27.0.</p>
       </description>
     </release>
 

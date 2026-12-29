@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /** Logs and backtraces about one component */
@@ -52,7 +52,7 @@ namespace Feedback.Diagnostics {
     public bool mentions (string line, string component_id) {
         var lower = line.down ();
         var name = short_name (component_id);
-        if (lower.contains (component_id.down ()) || lower.contains ("oculus-" + name)) {
+        if (lower.contains (component_id.down ()) || lower.contains ("orbylis-" + name)) {
             return true;
         }
 
@@ -114,7 +114,7 @@ namespace Feedback.Diagnostics {
         foreach (unowned var line in list.output.split ("\n")) {
             // The path is the program that crashed
             var path = line.substring (int.max (line.index_of_char ('/'), 0)).down ();
-            if (path.contains (component_id.down ()) || path.contains ("oculus-" + short_name (component_id))
+            if (path.contains (component_id.down ()) || path.contains ("orbylis-" + short_name (component_id))
                 || path.contains ("/" + short_name (component_id) + " ")) {
                 // "Thu 2026-12-24 08:26:15 EST 3361886  1000  1000 SIGABRT present  /path 10M"
                 var fields = Regex.split_simple ("\\s+", line.strip ());

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -96,7 +96,7 @@ public class Feedback.ModelInvestigator : Investigator {
                 if (details.ok) {
                     return Diagnostics.tail (details.output + "\nPermissions:\n" + flatpak.output, OUTPUT_MAX);
                 }
-                var rpm = yield Run.command ({ "rpm", "-q", "--qf", "%{NAME}-%{VERSION}-%{RELEASE}\n", "oculus-" + id.substring (id.last_index_of_char ('.') + 1) });
+                var rpm = yield Run.command ({ "rpm", "-q", "--qf", "%{NAME}-%{VERSION}-%{RELEASE}\n", "orbylis-" + id.substring (id.last_index_of_char ('.') + 1) });
                 return rpm.output;
             case "journal":
                 var argv = new string[] { "journalctl", "--no-pager", "-n", "400" };
@@ -199,7 +199,7 @@ public class Feedback.ModelInvestigator : Investigator {
 
         var tools_work = Marble.ToolRunner.support_of (model) != Marble.ToolSupport.NONE;
         var registry = tools_work ? tools () : new Marble.ToolRegistry ();
-        var runner = new Marble.ToolRunner (client, registry, "com.oculusdesktop.feedback") {
+        var runner = new Marble.ToolRunner (client, registry, "org.orbylis.feedback") {
             max_rounds = 20,
             max_calls = 30,
             last_round_prompt = "This was your last step and you have no more tools. Reply with the JSON object now, "

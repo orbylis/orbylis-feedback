@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
@@ -83,9 +83,9 @@ public class Feedback.Scrubber : Object {
     }
 
     private string replace_word (string text, string kind, string word, string replacement) {
-        // Short words would hit ordinary text, and these are not personal. "oculus" is every PC's default name, and
+        // Short words would hit ordinary text, and these are not personal. "orbylis" is every PC's default name, and
         // replacing it would mangle package names and the system's own
-        if (word.char_count () < 3 || word == "localhost" || word == "root" || word.down () == "oculus") {
+        if (word.char_count () < 3 || word == "localhost" || word == "root" || word.down () == "orbylis") {
             return text;
         }
 

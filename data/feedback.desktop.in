@@ -3,12 +3,12 @@ Version=1.0
 Type=Application
 
 Name=Feedback
-Comment=Report a problem with Oculus Desktop
+Comment=Report a problem with Orbylis Desktop
 Categories=Development;Utility;
 Keywords=bug;issue;report;
 
-Icon=com.oculusdesktop.feedback
-Exec=com.oculusdesktop.feedback
+Icon=org.orbylis.feedback
+Exec=org.orbylis.feedback
 Terminal=false
 StartupNotify=true
 X-GNOME-UsesNotifications=true

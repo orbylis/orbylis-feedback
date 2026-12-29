@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /** A question an investigating AI asks the person */
@@ -72,7 +72,7 @@ public class Feedback.Brief : Object {
 
 /** An engine that looks into a fault and writes it up */
 public abstract class Feedback.Investigator : Object {
-    public const string INSTRUCTIONS = """You investigate a bug report on Oculus Desktop, a Fedora-based image with the Pantheon desktop, for the person who is reporting it.
+    public const string INSTRUCTIONS = """You investigate a bug report on Orbylis Desktop, a Fedora-based image with the Pantheon desktop, for the person who is reporting it.
 Find out what went wrong and why: read the logs, the crash backtraces and the system state. Do not change anything.
 "steps" is only what the person did before the fault, as a numbered list taken from what they reported and answered. Never write what the program did inside there, and never add an action they did not tell you. If they have not said what they did, ask; if they do not know, write "The person does not know what led to it."
 "code" names the source you suspect, one place per line as "path:line reason", with paths and line numbers you read from the source or the stack. Leave it empty rather than guess.

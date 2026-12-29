@@ -1,10 +1,10 @@
 
-Name:           oculus-feedback
+Name:           orbylis-feedback
 Version:        27.0
 Release:        %autorelease -b 13
-Summary:        Report a problem with Oculus Desktop
+Summary:        Report a problem with Orbylis Desktop
 License:        GPL-3.0-or-later
-URL:            https://github.com/oculus-desktop/oculus-feedback
+URL:            https://github.com/orbylis/orbylis-feedback
 # This spec lives in the source repository; the archive is "git archive" of the released commit
 Source0:        %{name}-%{version}.tar.gz
 
@@ -35,7 +35,7 @@ Pick an app or component, say what happened, check the report and post it from
 your own GitHub account.
 
 It originated at elementary OS (https://github.com/elementary/feedback) and is
-now maintained by Oculus Desktop.
+now maintained by Orbylis Desktop.
 
 %prep
 %autosetup
@@ -46,7 +46,7 @@ now maintained by Oculus Desktop.
 
 %install
 %meson_install
-%find_lang com.oculusdesktop.feedback
+%find_lang org.orbylis.feedback
 
 %check
 # as the repositories' CI runs them: a virtual X display, no accessibility bus, software rendering
@@ -54,19 +54,19 @@ export LANG=C.UTF-8 NO_AT_BRIDGE=1 GTK_A11Y=none GSK_RENDERER=cairo GSETTINGS_BA
 export XDG_RUNTIME_DIR="$(mktemp -d)"
 xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- meson test -C %{_vpath_builddir} --print-errorlogs --timeout-multiplier 3
 
-%files -f com.oculusdesktop.feedback.lang
+%files -f org.orbylis.feedback.lang
 %license LICENSE
-%config(noreplace) %{_sysconfdir}/xdg/autostart/com.oculusdesktop.feedback.crashes.desktop
-%{_bindir}/com.oculusdesktop.feedback
-%{_datadir}/applications/com.oculusdesktop.feedback.desktop
-%{_datadir}/glib-2.0/schemas/com.oculusdesktop.feedback.gschema.xml
-%{_datadir}/icons/hicolor/32x32/apps/com.oculusdesktop.feedback.svg
-%{_datadir}/icons/hicolor/32x32@2/apps/com.oculusdesktop.feedback.svg
-%{_datadir}/icons/hicolor/48x48/apps/com.oculusdesktop.feedback.svg
-%{_datadir}/icons/hicolor/48x48@2/apps/com.oculusdesktop.feedback.svg
-%{_datadir}/icons/hicolor/64x64/apps/com.oculusdesktop.feedback.svg
-%{_datadir}/icons/hicolor/64x64@2/apps/com.oculusdesktop.feedback.svg
-%{_metainfodir}/com.oculusdesktop.feedback.metainfo.xml
+%config(noreplace) %{_sysconfdir}/xdg/autostart/org.orbylis.feedback.crashes.desktop
+%{_bindir}/org.orbylis.feedback
+%{_datadir}/applications/org.orbylis.feedback.desktop
+%{_datadir}/glib-2.0/schemas/org.orbylis.feedback.gschema.xml
+%{_datadir}/icons/hicolor/32x32/apps/org.orbylis.feedback.svg
+%{_datadir}/icons/hicolor/32x32@2/apps/org.orbylis.feedback.svg
+%{_datadir}/icons/hicolor/48x48/apps/org.orbylis.feedback.svg
+%{_datadir}/icons/hicolor/48x48@2/apps/org.orbylis.feedback.svg
+%{_datadir}/icons/hicolor/64x64/apps/org.orbylis.feedback.svg
+%{_datadir}/icons/hicolor/64x64@2/apps/org.orbylis.feedback.svg
+%{_metainfodir}/org.orbylis.feedback.metainfo.xml
 
 %changelog
 %autochangelog

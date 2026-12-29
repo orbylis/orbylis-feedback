@@ -5,8 +5,8 @@ Type=Application
 Name=Crash Reports
 Comment=Offers to report an app that closed unexpectedly
 
-Icon=com.oculusdesktop.feedback
-Exec=com.oculusdesktop.feedback --watch-crashes
+Icon=org.orbylis.feedback
+Exec=org.orbylis.feedback --watch-crashes
 Terminal=false
 NoDisplay=true
 OnlyShowIn=Pantheon;

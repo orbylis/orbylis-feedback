@@ -1,15 +1,15 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /**
- * Which installed apps are listed under "Apps": everything Oculus writes or maintains, everything installed by default, and
- * everything from the Oculus app source. All that Oculus ships is Oculus's to fix, whoever wrote it.
+ * Which installed apps are listed under "Apps": everything Orbylis writes or maintains, everything installed by default, and
+ * everything from the Orbylis app source. All that Orbylis ships is Orbylis's to fix, whoever wrote it.
  */
 namespace Feedback.AppList {
-    public const string OCULUS_ID_PREFIX = "com.oculusdesktop.";
-    public const string OCULUS_REMOTE = "oculus";
+    public const string ORBYLIS_ID_PREFIX = "org.orbylis.";
+    public const string ORBYLIS_REMOTE = "orbylis";
 
     private const string[] INTERPRETERS = { "sh", "bash", "env", "gjs", "flatpak" };
 
@@ -34,12 +34,12 @@ namespace Feedback.AppList {
      * @param source where its desktop file is
      * @param shown whether the launcher shows it
      * @param preinstalled the Flatpak apps installed on first boot
-     * @param from_oculus the installed Flatpak apps that came from the Oculus app source
+     * @param from_orbylis the installed Flatpak apps that came from the Orbylis app source
      */
-    public bool should_list (string app_id, Origin origin, bool shown, GenericSet<string> preinstalled, GenericSet<string> from_oculus) {
+    public bool should_list (string app_id, Origin origin, bool shown, GenericSet<string> preinstalled, GenericSet<string> from_orbylis) {
         switch (origin) {
             case Origin.FLATPAK:
-                return app_id.has_prefix (OCULUS_ID_PREFIX) || preinstalled.contains (app_id) || from_oculus.contains (app_id);
+                return app_id.has_prefix (ORBYLIS_ID_PREFIX) || preinstalled.contains (app_id) || from_orbylis.contains (app_id);
             case Origin.IMAGE:
                 return shown || preinstalled.contains (app_id);
             default:
@@ -49,7 +49,7 @@ namespace Feedback.AppList {
 
     /**
      * What to report a crash of, "" for nothing Feedback handles: the app id of a listed app, or the program's name for
-     * a part of the desktop that Oculus packages. Programs run from anywhere else, a build among them, are nobody's.
+     * a part of the desktop that Orbylis packages. Programs run from anywhere else, a build among them, are nobody's.
      *
      * @param owner the package that owns `exe`
      * @param programs program name to app id, for the apps of the image
@@ -73,15 +73,15 @@ namespace Feedback.AppList {
             return programs[name];
         }
 
-        return owner.has_prefix ("oculus-") ? name : "";
+        return owner.has_prefix ("orbylis-") ? name : "";
     }
 
-    /** The apps of the Oculus source in the output of `flatpak list --app --columns=application,origin` */
+    /** The apps of the Orbylis source in the output of `flatpak list --app --columns=application,origin` */
     public GenericSet<string> parse_origins (string text) {
         var apps = new GenericSet<string> (str_hash, str_equal);
         foreach (unowned var line in text.split ("\n")) {
             var fields = line.split ("\t");
-            if (fields.length == 2 && fields[1].strip () == OCULUS_REMOTE) {
+            if (fields.length == 2 && fields[1].strip () == ORBYLIS_REMOTE) {
                 apps.add (fields[0].strip ());
             }
         }
@@ -89,7 +89,7 @@ namespace Feedback.AppList {
         return apps;
     }
 
-    /** The app ids in /usr/share/oculus/preinstall.list: one per line, "#" starts a comment */
+    /** The app ids in /usr/share/orbylis/preinstall.list: one per line, "#" starts a comment */
     public GenericSet<string> parse_preinstall (string text) {
         var apps = new GenericSet<string> (str_hash, str_equal);
         foreach (unowned var line in text.split ("\n")) {
