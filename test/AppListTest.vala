@@ -6,7 +6,7 @@
 using Feedback.AppList;
 
 GenericSet<string> preinstalled () {
-    return parse_preinstall ("# defaults\n\norg.gnome.Papers\ncom.orbylis.web\n");
+    return parse_preinstall ("# defaults\n\norg.gnome.Papers\norg.orbylis.web\n");
 }
 
 GenericSet<string> from_orbylis () {
