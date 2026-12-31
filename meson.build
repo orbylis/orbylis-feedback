@@ -49,7 +49,9 @@ app_sources = files(
     'src/Run.vala',
     'src/Scrubber.vala',
     'src/SourceTree.vala',
-    'src/SystemInfo.vala'
+    'src/Symbol.vala',
+    'src/SystemInfo.vala',
+    'src/WebSearch.vala'
 )
 app_deps = [
         appstream_dep,

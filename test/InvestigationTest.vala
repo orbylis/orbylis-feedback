@@ -172,6 +172,136 @@ private void test_source () {
     }
 }
 
+private void put (string name, string text) throws Error {
+    FileUtils.set_contents (Path.build_filename (scratch, name), text);
+}
+
+private void git (string[] args) throws Error {
+    string[] argv = { "git", "-C", scratch };
+    foreach (unowned var arg in args) {
+        argv += arg;
+    }
+    new Subprocess.newv (argv, SubprocessFlags.STDOUT_SILENCE).wait_check ();
+}
+
+private GenericArray<Feedback.SourceTree.Frame> located (Feedback.SourceTree source, string stack) {
+    var loop = new MainLoop ();
+    GenericArray<Feedback.SourceTree.Frame>? found = null;
+    source.locate.begin (stack, 10, (object, result) => {
+        found = source.locate.end (result);
+        loop.quit ();
+    });
+    loop.run ();
+    return found;
+}
+
+private string searched (Feedback.SourceTree source, string text) {
+    var loop = new MainLoop ();
+    var found = "";
+    source.search.begin (text, (object, result) => {
+        found = source.search.end (result);
+        loop.quit ();
+    });
+    loop.run ();
+    return found;
+}
+
+private string places (GenericArray<Feedback.SourceTree.Frame> frames) {
+    var text = new StringBuilder ();
+    foreach (unowned var frame in frames.data) {
+        text.append ("%s %s:%d\n".printf (frame.symbol, frame.path, frame.line));
+    }
+    return text.str;
+}
+
+private void test_symbols () {
+    var symbol = Feedback.Symbol.parse ("_ZN6WebKit25WebLocalFrameLoaderClient13committedLoadEPN7WebCore14DocumentLoaderE");
+    assert_cmpstr (symbol.readable (), CompareOperator.EQ, "WebKit::WebLocalFrameLoaderClient::committedLoad");
+    assert_cmpstr (Feedback.Symbol.parse ("_ZN3App6WindowC2Ev").readable (), CompareOperator.EQ, "App::Window::Window");
+    assert_cmpstr (Feedback.Symbol.parse ("_ZN3App6WindowD0Ev").readable (), CompareOperator.EQ, "App::Window::~Window");
+    assert_cmpstr (Feedback.Symbol.parse ("_ZNK3WTF6VectorINS_6StringELm0ELb1EE2atEm").readable (), CompareOperator.EQ, "WTF::Vector::at");
+    assert_cmpstr (Feedback.Symbol.parse ("_ZL5startv").readable (), CompareOperator.EQ, "start");
+    assert_cmpstr (Feedback.Symbol.parse ("_ZN12_GLOBAL__N_14stopEv").readable (), CompareOperator.EQ, "stop");
+    assert_cmpstr (Feedback.Symbol.parse ("void App::List<int>::add(int const&) const [clone .cold]").readable (), CompareOperator.EQ, "App::List::add");
+    assert_cmpstr (Feedback.Symbol.parse ("ephy_window_real_show.part.0.lto_priv.0").readable (), CompareOperator.EQ, "ephy_window_real_show");
+    assert_null (Feedback.Symbol.parse ("_ZN3App6WindowplEi"));
+    assert_null (Feedback.Symbol.parse ("n/a"));
+}
+
+private void test_frames () {
+    try {
+        put ("window.vala", "namespace Ephy {\npublic sealed class Window : Gtk.Window {\n    public override void show () {\n    }\n}\n}\n");
+        put ("plain.c", "static void run_it (int a);\n\nstatic void\nrun_it (int a)\n{\n  run_it (a);\n}\n\nint quick (void) { return 0; }\n");
+        put ("list.cpp", "class List {\n  void add(int);\n  int size() const { return 0; }\n};\n\nvoid List::add(int a)\n{\n}\n\nList::List()\n    : a(0)\n{\n}\n");
+        put ("page.blp", "Gtk.Box page {}\n");
+        put ("meson.build", "project('page')\n");
+        git ({ "init", "--quiet" });
+        git ({ "add", "-A" });
+
+        var source = new Feedback.SourceTree ("orbylis-a", scratch, "abc");
+        var frames = located (source,
+            "#0  0x0000000000000001 gtk_window_show (libgtk-4.so.1 + 0x1)\n"
+            + "#1  0x0000000000000002 ephy_window_real_show.part.0 (libephymain.so + 0x2)\n"
+            + "#2  0x0000000000000003 run_it (libapp.so + 0x3)\n"
+            + "#3  0x0000000000000004 quick (app + 0x4)\n"
+            + "#4  0x0000000000000005 _ZN4List3addEi (libapp.so + 0x5)\n"
+            + "#5  0x0000000000000006 _ZNK4List4sizeEv (libapp.so + 0x6)\n"
+            + "#6  0x0000000000000007 List::List()\n");
+        assert_cmpstr (places (frames), CompareOperator.EQ, "ephy_window_real_show window.vala:3\n"
+            + "run_it plain.c:4\nquick plain.c:9\nList::add list.cpp:6\nList::size list.cpp:3\nList::List list.cpp:10\n");
+
+        assert_true (searched (source, "override void show").has_prefix ("window.vala:3:"));
+        assert_true (searched (source, "return 0").contains ("plain.c:9:"));
+        assert_true (searched (source, "Gtk.Box").has_prefix ("page.blp:1:"));
+        assert_true (source.read ("meson.build", 1).contains ("project('page')"));
+        assert_true (source.read ("page.blp", 1).contains ("Gtk.Box"));
+
+        Process.spawn_sync (null, { "rm", "-rf", Path.build_filename (scratch, ".git") }, null, SpawnFlags.SEARCH_PATH, null);
+        foreach (unowned var name in new string[] { "window.vala", "plain.c", "list.cpp", "page.blp", "meson.build" }) {
+            FileUtils.unlink (Path.build_filename (scratch, name));
+        }
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+}
+
+private void test_web () {
+    var web = new Feedback.WebSearch ();
+    var html = "<h2 class=\"result__title\"><a rel=\"nofollow\" class=\"result__a\" href=\"https://example.org/a?id=1&amp;x=2\">A <b>fix</b></a></h2>"
+        + "<a class=\"result__snippet\" href=\"https://example.org\">It doesn&#x27;t <b>work</b></a>"
+        + "<h2 class=\"result__title\"><a class=\"result__a\" href=\"https://duckduckgo.com/y.js?ad=1\">Ad</a></h2>"
+        + "<h2 class=\"result__title\"><a class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.net%2Fb\">B</a></h2>";
+    assert_cmpstr (web.results (html), CompareOperator.EQ,
+        "A fix\nhttps://example.org/a?id=1&x=2\nIt doesn't work\n\nB\nhttps://example.net/b");
+    assert_cmpstr (web.results ("<p>anomaly</p>"), CompareOperator.EQ, "Nothing was found.");
+
+    foreach (unowned var near in new string[] { "127.0.0.1", "10.0.0.1", "192.168.1.1", "100.100.1.1", "169.254.1.1",
+                                                 "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1" }) {
+        assert_false (Feedback.WebSearch.is_public (new InetAddress.from_string (near)));
+    }
+    assert_true (Feedback.WebSearch.is_public (new InetAddress.from_string ("93.184.216.34")));
+    assert_true (Feedback.WebSearch.is_public (new InetAddress.from_string ("2606:4700::1111")));
+
+    var loop = new MainLoop ();
+    var said = "";
+    web.read.begin ("https://example.org/a?id=1&x=2&secret=abc", 100, null, (object, result) => {
+        said = web.read.end (result);
+        loop.quit ();
+    });
+    loop.run ();
+    assert_true (said.has_prefix ("Only a link"));
+
+    assert_cmpstr (Feedback.WebSearch.query_of ("a\nb"), CompareOperator.EQ, "a b");
+    assert_cmpstr (Feedback.WebSearch.page_text ("<head><title>t</title></head><body><nav>menu</nav><p>One &amp; two</p><script>x()</script></body>"),
+        CompareOperator.EQ, "One & two");
+
+    var brief = new Feedback.Brief ();
+    assert_true (Feedback.Investigator.source_instructions (brief, true).contains ("Do not ask"));
+    brief.source = new Feedback.SourceTree ("orbylis-a", "/nowhere", "abc");
+    assert_true (Feedback.Investigator.source_instructions (brief, true).contains ("orbylis-a is already downloaded"));
+    assert_true (Feedback.Investigator.source_instructions (brief, false).contains ("Do not ask"));
+}
+
 private void test_who_investigated () {
     assert_cmpstr (Feedback.Investigator.ran_on ("Qwen3.5 9B", "qwen3.5-9b", "local"), CompareOperator.EQ, "Qwen3.5 9B (`qwen3.5-9b`), run on this computer");
     var paired = Feedback.Investigator.ran_on ("Qwen4", "shed:qwen4", "paired:Sam's PC");
@@ -187,7 +317,10 @@ public int main (string[] args) {
     Test.init (ref args);
     var source = new TestSuite ("source");
     source.add (new TestCase ("cite", scratch_up, test_source, scratch_down));
+    source.add (new TestCase ("frames", scratch_up, test_frames, scratch_down));
     TestSuite.get_root ().add_suite ((owned) source);
+    Test.add_func ("/crash/symbols", test_symbols);
+    Test.add_func ("/web/search", test_web);
     Test.add_func ("/logs/lines", test_log_lines);
     Test.add_func ("/models/choice", test_model_choice);
     Test.add_func ("/agents/claude", test_claude_events);

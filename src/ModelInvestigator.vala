@@ -19,6 +19,7 @@ public class Feedback.ModelInvestigator : Investigator {
     public Scrubber scrubber { get; construct; }
 
     private Brief brief;
+    private WebSearch web;
     private Cancellable cancel;
     private int questions;
 
@@ -69,6 +70,37 @@ public class Feedback.ModelInvestigator : Investigator {
 
         public override string describe (Json.Object args) {
             return title (args);
+        }
+    }
+
+    // What the web says is not scrubbed, as that would change its links; what is sent there is
+    private class Web : Marble.Tool {
+        public unowned ModelInvestigator owner;
+
+        public Web (ModelInvestigator owner, string name, string description, string schema) {
+            Object (name: name, description: description, schema: schema, tier: Marble.ToolTier.READ,
+                    permissions: new string[] { "web.read" }, taint_source: "web pages");
+            this.owner = owner;
+        }
+
+        public override async Marble.ToolResult execute (Marble.ToolContext ctx, Json.Object args) throws Error {
+            if (name == "web_search") {
+                var query = owner.scrubber.scrub (args.get_string_member_with_default ("query", ""));
+                return new Marble.ToolResult (yield owner.web.search (query, owner.cancel));
+            }
+
+            return new Marble.ToolResult (
+                yield owner.web.read (args.get_string_member_with_default ("url", ""), OUTPUT_MAX, owner.cancel));
+        }
+
+        // Shown as it happens, so the person sees what is sent
+        public override string describe (Json.Object args) {
+            if (name == "web_search") {
+                return _("Searching the web for %s").printf (
+                    WebSearch.query_of (owner.scrubber.scrub (args.get_string_member_with_default ("query", ""))));
+            }
+
+            return _("Reading %s").printf (args.get_string_member_with_default ("url", ""));
         }
     }
 
@@ -163,15 +195,20 @@ public class Feedback.ModelInvestigator : Investigator {
             """{"type":"object","properties":{"pid":{"type":"string"}},"required":["pid"]}""",
             (args) => _("Reading a crash")));
         if (brief.source != null) {
-            registry.add (new Read (this, "search_code", "search_code", "Lines of the component's source holding a text, with file and line.",
+            registry.add (new Read (this, "search_code", "search_code", "Lines holding a text, with file and line, in any file of the component's source, which is already downloaded.",
                 """{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}""",
                 (args) => _("Searching the source for %s").printf (args.get_string_member_with_default ("text", ""))));
-            registry.add (new Read (this, "read_code", "read_code", "Numbered lines of a file of the component's source, around a line.",
+            registry.add (new Read (this, "read_code", "read_code", "Numbered lines of any file of the component's source, which is already downloaded, around a line.",
                 """{"type":"object","properties":{"path":{"type":"string"},"line":{"type":"integer"}},"required":["path"]}""",
                 (args) => _("Reading %s").printf (args.get_string_member_with_default ("path", ""))));
         }
+        registry.add (new Web (this, "web_search",
+            "Search the web with DuckDuckGo, for an error message or a symptom. Search words are public: no names, addresses or file contents.",
+            """{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}"""));
+        registry.add (new Web (this, "read_web_page", "The words of a page that web_search returned.",
+            """{"type":"object","properties":{"url":{"type":"string"}},"required":["url"]}"""));
         var ask = (Ask) Object.new (typeof (Ask), name: "ask_user",
-            description: "Ask the person reporting the fault one question and wait for the answer. Ask only what you cannot find out yourself and they have not already said; three questions at most.",
+            description: "Ask the person reporting the fault one question and wait for the answer. Ask only what you cannot find out yourself and they have not already said; three questions at most. Never ask for source code, file paths, logs or commands.",
             schema: """{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}}},"required":["question"]}""",
             tier: Marble.ToolTier.READ, permissions: new string[] { "answers.read" });
         ask.owner = this;
@@ -183,6 +220,7 @@ public class Feedback.ModelInvestigator : Investigator {
         this.brief = brief;
         this.cancel = cancel;
         questions = 0;
+        web = new WebSearch ();
 
         progress (_("Collecting logs"));
         var lines = yield Diagnostics.logs (brief.component_id, OUTPUT_MAX);
@@ -208,7 +246,7 @@ public class Feedback.ModelInvestigator : Investigator {
         };
         runner.card.connect ((call) => progress (call.title));
 
-        var system = INSTRUCTIONS + "\n\n" + REPLY_FORMAT;
+        var system = INSTRUCTIONS + "\n\n" + source_instructions (brief, tools_work) + "\n\n" + REPLY_FORMAT;
         if (tools_work) {
             system += "\nUse the ask_user tool for questions rather than ending your turn with one.";
         }

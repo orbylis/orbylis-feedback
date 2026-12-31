@@ -14,6 +14,9 @@ writes the report for you to edit. It can be Claude Code or Codex if you use the
 computer, or a cloud model you set up. AI-assisted reports always go to the Orbylis tracker, naming the app's own
 tracker so they can be passed on.
 
+A model on this PC, a paired computer or a cloud provider can also search DuckDuckGo and read the pages it finds. The
+search words are scrubbed like everything else and shown as they are sent.
+
 What reaches a model is stripped of names, addresses, IDs and keys, and so is the finished report. Coding agents are
 run read-only (`--check-command` vets each shell command), but they read unscrubbed files and send what they read to
 their provider; Feedback says so before starting one.

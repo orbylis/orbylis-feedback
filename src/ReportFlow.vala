@@ -572,6 +572,9 @@ public class Feedback.ReportFlow : Gtk.Box {
             _("What you wrote"),
             _("Log lines, crash reports and details of this PC that it reads, with personal data removed")
         };
+        if (engine.program == null) {
+            items += _("Words it searches for, sent to DuckDuckGo");
+        }
 
         if (engine.program != null) {
             var dialog = new Granite.MessageDialog.with_image_from_icon_name (

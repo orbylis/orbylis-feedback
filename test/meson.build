@@ -30,10 +30,12 @@ investigation_test = executable(
     meson.project_source_root() / 'src' / 'Diagnostics.vala',
     meson.project_source_root() / 'src' / 'Investigator.vala',
     meson.project_source_root() / 'src' / 'SourceTree.vala',
+    meson.project_source_root() / 'src' / 'Symbol.vala',
     meson.project_source_root() / 'src' / 'Run.vala',
     meson.project_source_root() / 'src' / 'ModelChoice.vala',
     meson.project_source_root() / 'src' / 'Reply.vala',
-    dependencies: [dependency('glib-2.0'), dependency('gio-2.0'), dependency('json-glib-1.0'), meson.get_compiler('vala').find_library('posix')],
+    meson.project_source_root() / 'src' / 'WebSearch.vala',
+    dependencies: [dependency('glib-2.0'), dependency('gio-2.0'), dependency('json-glib-1.0'), dependency('libsoup-3.0'), meson.get_compiler('vala').find_library('posix')],
     install: false
 )
 

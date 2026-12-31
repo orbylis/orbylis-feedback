@@ -1,7 +1,7 @@
 
 Name:           orbylis-feedback
 Version:        27.0
-Release:        %autorelease -b 13
+Release:        %autorelease -b 15
 Summary:        Report a problem with Orbylis Desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/orbylis/orbylis-feedback

@@ -137,8 +137,11 @@ public class Feedback.SourceTree : Object {
         return text.str;
     }
 
-    private async string[] files () {
-        var listed = yield Run.command ({ "git", "-C", folder, "ls-files", "*.vala" });
+    // The files a stack's functions can be in
+    private async string[] code_files () {
+        var listed = yield Run.command ({
+            "git", "-C", folder, "ls-files", "*.vala", "*.c", "*.h", "*.cc", "*.cpp", "*.cxx", "*.hpp"
+        });
         return listed.output.strip ().split ("\n");
     }
 
@@ -162,23 +165,93 @@ public class Feedback.SourceTree : Object {
         public int line { get; set; }
     }
 
+    private class SourceFile {
+        public string path;
+        public string[] lines;
+    }
+
+    // A class or namespace of a Vala file
+    private class Type {
+        public SourceFile file;
+        public string name;
+        // With the namespaces around it, as its C functions are named: "ephy_window"
+        public string prefix;
+    }
+
+    private static bool is_vala (SourceFile file) {
+        return file.path.has_suffix (".vala");
+    }
+
+    private GenericArray<Type> types_of (GenericArray<SourceFile> files) {
+        var types = new GenericArray<Type> ();
+        try {
+            var declaration = new Regex ("^\\s*(?:(?:public|private|internal|protected|abstract|sealed|partial)\\s+)*(class|namespace)\\s+([A-Za-z0-9_.]+)");
+            foreach (unowned var file in files.data) {
+                if (!is_vala (file)) {
+                    continue;
+                }
+
+                var around = "";
+                foreach (unowned var line in file.lines) {
+                    MatchInfo match;
+                    if (!declaration.match (line, 0, out match)) {
+                        continue;
+                    }
+
+                    var full = match.fetch (2);
+                    if (around != "" && match.fetch (1) == "class" && !full.contains (".")) {
+                        full = around + "." + full;
+                    }
+                    if (match.fetch (1) == "namespace") {
+                        around = full;
+                    }
+
+                    string[] words = {};
+                    foreach (unowned var word in full.split (".")) {
+                        words += snake (word);
+                    }
+                    types.add (new Type () {
+                        file = file,
+                        name = full.substring (full.last_index_of_char ('.') + 1),
+                        prefix = string.joinv ("_", words)
+                    });
+                }
+            }
+        } catch (RegexError e) {
+            critical ("%s", e.message);
+        }
+
+        return types;
+    }
+
     /**
-     * Where in the source the program's own frames of `stack` are. Vala names a C function after its class and method
-     * (drift_main_window_construct), which is enough to find it without debug symbols.
+     * Where in the source the program's own frames of `stack` are, for Vala, C and C++. The names in the stack are
+     * enough to find them without debug symbols. A library's frame is not found, as its function is not in the source.
      */
     public async GenericArray<Frame> locate (string stack, int most = 4) {
-        var symbols = new GenericArray<string> ();
-        foreach (unowned var line in stack.split ("\n")) {
-            MatchInfo match;
-            try {
-                // "#12 0x00000000004215b6 drift_main_window_construct (com.example.Drift + 0x215b6)"
-                if (new Regex ("^#\\d+\\s+0x[0-9a-f]+\\s+([A-Za-z_][A-Za-z0-9_]*)\\S*\\s+\\(([^ ]+) \\+ 0x").match (line, 0, out match)
-                    && !match.fetch (2).contains (".so") && match.fetch (1) != "main" && match.fetch (1) != "_start") {
-                    symbols.add (match.fetch (1));
+        var symbols = new GenericArray<Symbol> ();
+        // Whether the frame is known to be in the program itself rather than in a library
+        var own = new GenericArray<string> ();
+        try {
+            // "#12 0x00000000004215b6 drift_main_window_construct (com.example.Drift + 0x215b6)", without the
+            // parenthesis when eu-stack printed it
+            var frame_line = new Regex ("^#\\d+\\s+0x[0-9a-f]+\\s+(.+?)(?:\\s+\\(([^()\\s]+) \\+ 0x[0-9a-f]+\\))?(?:\\s+-\\s+\\d+)?\\s*$");
+            foreach (unowned var line in stack.split ("\n")) {
+                MatchInfo match;
+                if (!frame_line.match (line, 0, out match)) {
+                    continue;
                 }
-            } catch (RegexError e) {
-                critical ("%s", e.message);
+
+                var symbol = Symbol.parse (match.fetch (1));
+                if (symbol == null || symbol.name == "main" || symbol.name == "_start") {
+                    continue;
+                }
+                var module = match.fetch (2) ?? "";
+                symbols.add (symbol);
+                own.add (module != "" && !module.contains (".so") ? "program" : "");
             }
+        } catch (RegexError e) {
+            critical ("%s", e.message);
         }
 
         var found = new GenericArray<Frame> ();
@@ -186,56 +259,58 @@ public class Feedback.SourceTree : Object {
             return found;
         }
 
-        var paths = yield files ();
-        foreach (unowned var symbol in symbols.data) {
-            var frame = find (symbol, paths);
+        var files = new GenericArray<SourceFile> ();
+        foreach (unowned var path in yield code_files ()) {
+            var lines = lines_of (path);
+            if (lines != null) {
+                files.add (new SourceFile () { path = path, lines = lines });
+            }
+        }
+        var types = types_of (files);
+
+        for (int i = 0; i < symbols.length && found.length < most; i++) {
+            var symbol = symbols[i];
+            Frame? frame = null;
+            if (symbol.scopes.length == 0) {
+                frame = find_vala (symbol.name, types, own[i] == "program") ?? find_c (symbol.name, files);
+            } else {
+                frame = find_cpp (symbol, files);
+            }
             if (frame != null) {
+                frame.symbol = symbol.readable ();
                 found.add (frame);
-                if (found.length == most) {
-                    break;
-                }
             }
         }
 
         return found;
     }
 
-    private Frame? find (string symbol, string[] paths) {
-        string? best_path = null;
-        var best_class = "";
+    // Vala names a C function after its namespace, class and method (drift_main_window_construct)
+    private Frame? find_vala (string name, GenericArray<Type> types, bool in_program) {
+        var symbol = name;
+        while (symbol.has_prefix ("_")) {
+            symbol = symbol.substring (1);
+        }
+
+        Type? best = null;
         var best_method = "";
         var best_length = 0;
-
-        foreach (unowned var path in paths) {
-            var lines = lines_of (path);
-            if (lines == null) {
-                continue;
+        foreach (unowned var type in types.data) {
+            var part = type.prefix + "_";
+            var at = symbol.has_prefix (part) ? 0 : -1;
+            // Without the namespace, only for the program's own frames: a library's gtk_window_show is not Ephy.Window's
+            if (at < 0 && in_program) {
+                part = "_%s_".printf (snake (type.name));
+                at = symbol.index_of (part);
             }
-
-            foreach (unowned var line in lines) {
-                MatchInfo match;
-                try {
-                    if (!new Regex ("^\\s*(?:(?:public|private|internal|protected|abstract)\\s+)*(?:class|namespace)\\s+([A-Za-z0-9_.]+)").match (line, 0, out match)) {
-                        continue;
-                    }
-                } catch (RegexError e) {
-                    return null;
-                }
-
-                var name = match.fetch (1);
-                name = name.substring (name.last_index_of_char ('.') + 1);
-                var part = "_%s_".printf (snake (name));
-                var at = ("_" + symbol).index_of (part);
-                if (at >= 0 && part.length > best_length) {
-                    best_path = path;
-                    best_class = name;
-                    best_method = ("_" + symbol).substring (at + part.length);
-                    best_length = part.length;
-                }
+            if (at >= 0 && part.length > best_length) {
+                best = type;
+                best_method = symbol.substring (at + part.length);
+                best_length = part.length;
             }
         }
 
-        if (best_path == null) {
+        if (best == null) {
             return null;
         }
 
@@ -245,16 +320,137 @@ public class Feedback.SourceTree : Object {
                 best_method = best_method.substring (0, best_method.length - suffix.length);
             }
         }
+        if (best_method.has_prefix ("real_")) {
+            best_method = best_method.substring (5);
+        }
 
         var constructor = best_method == "construct" || best_method == "new" || best_method == "constructor";
-        var lines = lines_of (best_path);
+        var lines = best.file.lines;
         for (int i = 0; i < lines.length; i++) {
             var text = lines[i].strip ();
-            if (constructor ? text.has_prefix ("public %s (".printf (best_class)) || text.has_prefix ("construct {")
+            if (constructor ? text.has_prefix ("public %s (".printf (best.name)) || text.has_prefix ("construct {")
                             : Regex.match_simple ("(^|\\s)%s \\(".printf (Regex.escape_string (best_method)), text)
                               && (text.has_suffix ("{") || text.has_suffix (",") || text.has_suffix ("("))) {
-                return new Frame () { symbol = symbol, path = best_path, line = i + 1 };
+                return new Frame () { path = best.file.path, line = i + 1 };
             }
+        }
+
+        return null;
+    }
+
+    // Whether the parenthesis opened on `lines[at]` from `from` is followed by a body rather than ending a statement
+    private static bool has_body (string[] lines, int at, int from) {
+        var depth = 0;
+        var closed = false;
+        var start = from;
+        for (int i = at; i < lines.length && i < at + 40; i++) {
+            unowned var line = lines[i];
+            for (int j = start; j < line.length; j++) {
+                var c = line[j];
+                if (c == '/' && j + 1 < line.length && line[j + 1] == '/') {
+                    break;
+                }
+                if (!closed) {
+                    if (c == '(') {
+                        depth++;
+                    } else if (c == ')') {
+                        depth--;
+                        closed = depth == 0;
+                    }
+                } else if (c == '{' || (c == ':' && !line.contains ("::"))) {
+                    return true;
+                } else if (c == ';' || c == '=' || c == ')' || c == ',') {
+                    return false;
+                }
+            }
+            start = 0;
+        }
+
+        return false;
+    }
+
+    // Where the parenthesis `pattern` ends on is, -1 when the line does not match it
+    private static int opening (Regex pattern, string line) {
+        MatchInfo match;
+        int end = 0;
+        return pattern.match (line, 0, out match) && match.fetch_pos (0, null, out end) ? end - 1 : -1;
+    }
+
+    private Frame? find_c (string name, GenericArray<SourceFile> files) {
+        try {
+            // At the start of the line, or after the return type that is
+            var definition = new Regex ("^(?:[A-Za-z_][A-Za-z0-9_ \\t*]*[ \\t*])?%s[ \\t]*\\(".printf (Regex.escape_string (name)));
+            foreach (unowned var file in files.data) {
+                if (is_vala (file)) {
+                    continue;
+                }
+
+                for (int i = 0; i < file.lines.length; i++) {
+                    var from = file.lines[i].contains (name) ? opening (definition, file.lines[i]) : -1;
+                    if (from >= 0 && has_body (file.lines, i, from)) {
+                        return new Frame () { path = file.path, line = i + 1 };
+                    }
+                }
+            }
+        } catch (RegexError e) {
+            critical ("%s", e.message);
+        }
+
+        return null;
+    }
+
+    // "Scope::name (" outside its class, "name (" inside it, or a function of a namespace
+    private Frame? find_cpp (Symbol symbol, GenericArray<SourceFile> files) {
+        var scope = symbol.scopes[symbol.scopes.length - 1];
+        var name = Regex.escape_string (symbol.name);
+        try {
+            var outside = new Regex ("^\\s*(?:[A-Za-z0-9_:<>,*& \\t]*[*& \\t:])?%s(?:<[^()]*>)?::%s[ \\t]*\\(".printf (Regex.escape_string (scope), name));
+            var declared = new Regex ("^\\s*(?:template\\s*<.*>\\s*)?(?:class|struct)\\s+(?:[A-Z_]+\\s+)?%s\\b[^;]*$".printf (Regex.escape_string (scope)));
+            var inside = new Regex ("^\\s*(?:[A-Za-z0-9_:<>,*& \\t]*[*& \\t])?%s[ \\t]*\\(".printf (name));
+            var namespaced = new Regex ("^\\s*(?:inline\\s+)?namespace\\s+(?:[A-Za-z0-9_]+::)*%s\\b".printf (Regex.escape_string (scope)));
+
+            foreach (unowned var file in files.data) {
+                if (is_vala (file)) {
+                    continue;
+                }
+
+                unowned var lines = file.lines;
+                // How deep in the braces of the class, -1 outside it
+                var depth = -1;
+                var opened = false;
+                var in_namespace = false;
+                for (int i = 0; i < lines.length; i++) {
+                    unowned var line = lines[i];
+                    var from = line.contains (symbol.name) ? opening (outside, line) : -1;
+                    if (from < 0 && line.contains (symbol.name) && (depth == 1 || in_namespace)) {
+                        from = opening (inside, line);
+                    }
+                    if (from >= 0 && has_body (lines, i, from)) {
+                        return new Frame () { path = file.path, line = i + 1 };
+                    }
+
+                    in_namespace = in_namespace || namespaced.match (line);
+                    if (depth < 0 && declared.match (line)) {
+                        depth = 0;
+                        opened = false;
+                    }
+                    if (depth >= 0) {
+                        for (int j = 0; j < line.length; j++) {
+                            if (line[j] == '{') {
+                                depth++;
+                                opened = true;
+                            } else if (line[j] == '}') {
+                                depth--;
+                            }
+                        }
+                        if (opened && depth <= 0) {
+                            depth = -1;
+                        }
+                    }
+                }
+            }
+        } catch (RegexError e) {
+            critical ("%s", e.message);
         }
 
         return null;
