@@ -31,9 +31,7 @@ namespace Feedback.CommandCheck {
                 return subcommand_is (argv, { "info", "list" }) && !has_option (argv, { "--out", "--debug", "--root", "--image" })
                     && !has_short_option (argv, 'o') && !has_short_option (argv, 'A');
             case "rpm":
-                return argv.length > 1 && argv[1].has_prefix ("-q")
-                    && !has_option (argv, { "--eval", "--define", "--pipe", "--load", "--macros", "--rcfile" })
-                    && !has_short_option (argv, 'E') && !has_short_option (argv, 'D');
+                return argv.length > 1 && rpm_query (argv);
             case "flatpak":
                 return argv.length > 1 && (argv[1] == "info" || argv[1] == "list");
             case "rpm-ostree":
@@ -41,6 +39,42 @@ namespace Feedback.CommandCheck {
             default:
                 return false;
         }
+    }
+
+    /* Only what asks about installed packages. rpm has options that run programs, read any file as a package or fetch
+     * one from the network, and accepts long options cut short, so what is allowed is listed, not what is refused. */
+    private bool rpm_query (string[] argv) {
+        if (!argv[1].has_prefix ("-q")) {
+            return false;
+        }
+
+        for (int i = 1; i < argv.length; i++) {
+            unowned var arg = argv[i];
+            if ("://" in arg) {
+                return false;
+            }
+
+            if (!arg.has_prefix ("-")) {
+                continue;
+            }
+
+            if (arg.has_prefix ("--")) {
+                if (!(arg in new string[] { "--changelog", "--last", "--provides", "--requires", "--scripts",
+                                            "--whatprovides", "--whatrequires" })) {
+                    return false;
+                }
+                continue;
+            }
+
+            for (int j = 1; j < arg.length; j++) {
+                // The q only opens the first option
+                if (!(i == 1 && j == 1 && arg[j] == 'q') && "ailfcdR".index_of_char (arg[j]) < 0) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     // No pipes, lists, redirections, substitutions or second lines. Inside quotes "a|b" is only a search pattern.
